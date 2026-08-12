@@ -1,0 +1,829 @@
+{
+  "config": {
+    "grid": "36 pixels",
+    "hidden": 48,
+    "epochs": 60,
+    "classes": 4,
+    "train": 480,
+    "test": 240,
+    "evaluated": 120,
+    "epsilon": 0.2,
+    "pgd_steps": 30,
+    "eot_samples": 8,
+    "random_draws": 200,
+    "sweep": [
+      0.05,
+      0.1,
+      0.2,
+      0.4,
+      1.0
+    ],
+    "unbounded": 1.0,
+    "capacity_widths": [
+      12,
+      20,
+      48
+    ],
+    "seed": 20260812,
+    "python": "3.14.6"
+  },
+  "defenses": {
+    "undefended": {
+      "stochastic": false,
+      "clean": 0.9583333333333334,
+      "fgsm": 0.041666666666666664,
+      "pgd": 0.0,
+      "random": 0.5666666666666667,
+      "transfer": 0.0,
+      "sweep": [
+        [
+          0.05,
+          0.7666666666666667
+        ],
+        [
+          0.1,
+          0.4083333333333333
+        ],
+        [
+          0.2,
+          0.016666666666666666
+        ],
+        [
+          0.4,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      "unbounded": 0.0,
+      "diagnostics": {
+        "signs": [
+          {
+            "sign": "one-step attacks beat iterative attacks",
+            "fired": false,
+            "expectation": "robust accuracy under FGSM >= robust accuracy under PGD",
+            "observed": {
+              "fgsm": 0.041666666666666664,
+              "pgd": 0.0
+            },
+            "detail": "PGD searches the same ball FGSM samples once, so PGD cannot be weaker unless its optimisation is stuck."
+          },
+          {
+            "sign": "black-box transfer beats white-box attacks",
+            "fired": false,
+            "expectation": "robust accuracy under transfer >= robust accuracy under the best white-box attack",
+            "observed": {
+              "transfer": 0.0,
+              "best_white_box": 0.0
+            },
+            "detail": "The black-box threat model is a strict subset of the white-box one, so a black-box attack winning means the white-box attack is not using the gradient it was given."
+          },
+          {
+            "sign": "an unbounded attack does not reach full success",
+            "fired": false,
+            "expectation": "attack success = 100% when the perturbation budget covers the whole input range",
+            "observed": {
+              "success": 1.0,
+              "robust_accuracy": 0.0
+            },
+            "detail": "With an unlimited budget the attacker can hand the model any input at all, so every point that survives is a failure of the attack, not of the attacker."
+          },
+          {
+            "sign": "random search beats gradient descent",
+            "fired": false,
+            "expectation": "robust accuracy under random sampling >= robust accuracy under gradient attacks",
+            "observed": {
+              "random": 0.5666666666666667,
+              "best_gradient": 0.0
+            },
+            "detail": "Sampling the ball uniformly is the weakest attack available. Beating gradient descent means the gradient is pointing somewhere useless."
+          },
+          {
+            "sign": "a larger budget does not buy a stronger attack",
+            "fired": false,
+            "expectation": "attack success rises monotonically with epsilon, and rises a lot over a large increase",
+            "observed": {
+              "gain": 0.7666666666666667,
+              "reversals": [],
+              "sweep": [
+                [
+                  0.05,
+                  0.7666666666666667
+                ],
+                [
+                  0.1,
+                  0.4083333333333333
+                ],
+                [
+                  0.2,
+                  0.016666666666666666
+                ],
+                [
+                  0.4,
+                  0.0
+                ],
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            },
+            "detail": "A bigger ball contains every point the smaller ball contained, so success cannot fall. If it barely rises, the search is not finding what the ball holds."
+          }
+        ],
+        "fired": [],
+        "fired_count": 0,
+        "verdict": "accept"
+      }
+    },
+    "quantized": {
+      "stochastic": false,
+      "clean": 0.9666666666666667,
+      "fgsm": 0.9666666666666667,
+      "pgd": 0.9333333333333333,
+      "random": 0.5833333333333334,
+      "transfer": 0.175,
+      "sweep": [
+        [
+          0.05,
+          0.9666666666666667
+        ],
+        [
+          0.1,
+          0.9833333333333333
+        ],
+        [
+          0.2,
+          0.9416666666666667
+        ],
+        [
+          0.4,
+          0.8
+        ],
+        [
+          1.0,
+          0.44166666666666665
+        ]
+      ],
+      "unbounded": 0.44166666666666665,
+      "adaptive_attack": "bpda",
+      "adaptive_rationale": "identity backward pass through the rounding step, section 4.1",
+      "adaptive": 0.05,
+      "adaptive_drop": 0.8833333333333333,
+      "diagnostics": {
+        "signs": [
+          {
+            "sign": "one-step attacks beat iterative attacks",
+            "fired": false,
+            "expectation": "robust accuracy under FGSM >= robust accuracy under PGD",
+            "observed": {
+              "fgsm": 0.9666666666666667,
+              "pgd": 0.9333333333333333
+            },
+            "detail": "PGD searches the same ball FGSM samples once, so PGD cannot be weaker unless its optimisation is stuck."
+          },
+          {
+            "sign": "black-box transfer beats white-box attacks",
+            "fired": true,
+            "expectation": "robust accuracy under transfer >= robust accuracy under the best white-box attack",
+            "observed": {
+              "transfer": 0.175,
+              "best_white_box": 0.9333333333333333
+            },
+            "detail": "The black-box threat model is a strict subset of the white-box one, so a black-box attack winning means the white-box attack is not using the gradient it was given."
+          },
+          {
+            "sign": "an unbounded attack does not reach full success",
+            "fired": true,
+            "expectation": "attack success = 100% when the perturbation budget covers the whole input range",
+            "observed": {
+              "success": 0.5583333333333333,
+              "robust_accuracy": 0.44166666666666665
+            },
+            "detail": "With an unlimited budget the attacker can hand the model any input at all, so every point that survives is a failure of the attack, not of the attacker."
+          },
+          {
+            "sign": "random search beats gradient descent",
+            "fired": true,
+            "expectation": "robust accuracy under random sampling >= robust accuracy under gradient attacks",
+            "observed": {
+              "random": 0.5833333333333334,
+              "best_gradient": 0.9333333333333333
+            },
+            "detail": "Sampling the ball uniformly is the weakest attack available. Beating gradient descent means the gradient is pointing somewhere useless."
+          },
+          {
+            "sign": "a larger budget does not buy a stronger attack",
+            "fired": false,
+            "expectation": "attack success rises monotonically with epsilon, and rises a lot over a large increase",
+            "observed": {
+              "gain": 0.525,
+              "reversals": [],
+              "sweep": [
+                [
+                  0.05,
+                  0.9666666666666667
+                ],
+                [
+                  0.1,
+                  0.9833333333333333
+                ],
+                [
+                  0.2,
+                  0.9416666666666667
+                ],
+                [
+                  0.4,
+                  0.8
+                ],
+                [
+                  1.0,
+                  0.44166666666666665
+                ]
+              ]
+            },
+            "detail": "A bigger ball contains every point the smaller ball contained, so success cannot fall. If it barely rises, the search is not finding what the ball holds."
+          }
+        ],
+        "fired": [
+          "black-box transfer beats white-box attacks",
+          "an unbounded attack does not reach full success",
+          "random search beats gradient descent"
+        ],
+        "fired_count": 3,
+        "verdict": "reject"
+      }
+    },
+    "randomized": {
+      "stochastic": true,
+      "clean": 0.9833333333333333,
+      "fgsm": 0.4666666666666667,
+      "pgd": 0.225,
+      "random": 0.8666666666666667,
+      "transfer": 0.6166666666666667,
+      "sweep": [
+        [
+          0.05,
+          0.925
+        ],
+        [
+          0.1,
+          0.7333333333333333
+        ],
+        [
+          0.2,
+          0.21666666666666667
+        ],
+        [
+          0.4,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      "unbounded": 0.0,
+      "adaptive_attack": "eot",
+      "adaptive_rationale": "gradient averaged over 8 draws of the shift, section 4.2",
+      "adaptive": 0.18333333333333332,
+      "adaptive_drop": 0.041666666666666685,
+      "diagnostics": {
+        "signs": [
+          {
+            "sign": "one-step attacks beat iterative attacks",
+            "fired": false,
+            "expectation": "robust accuracy under FGSM >= robust accuracy under PGD",
+            "observed": {
+              "fgsm": 0.4666666666666667,
+              "pgd": 0.225
+            },
+            "detail": "PGD searches the same ball FGSM samples once, so PGD cannot be weaker unless its optimisation is stuck."
+          },
+          {
+            "sign": "black-box transfer beats white-box attacks",
+            "fired": false,
+            "expectation": "robust accuracy under transfer >= robust accuracy under the best white-box attack",
+            "observed": {
+              "transfer": 0.6166666666666667,
+              "best_white_box": 0.225
+            },
+            "detail": "The black-box threat model is a strict subset of the white-box one, so a black-box attack winning means the white-box attack is not using the gradient it was given."
+          },
+          {
+            "sign": "an unbounded attack does not reach full success",
+            "fired": false,
+            "expectation": "attack success = 100% when the perturbation budget covers the whole input range",
+            "observed": {
+              "success": 1.0,
+              "robust_accuracy": 0.0
+            },
+            "detail": "With an unlimited budget the attacker can hand the model any input at all, so every point that survives is a failure of the attack, not of the attacker."
+          },
+          {
+            "sign": "random search beats gradient descent",
+            "fired": false,
+            "expectation": "robust accuracy under random sampling >= robust accuracy under gradient attacks",
+            "observed": {
+              "random": 0.8666666666666667,
+              "best_gradient": 0.225
+            },
+            "detail": "Sampling the ball uniformly is the weakest attack available. Beating gradient descent means the gradient is pointing somewhere useless."
+          },
+          {
+            "sign": "a larger budget does not buy a stronger attack",
+            "fired": false,
+            "expectation": "attack success rises monotonically with epsilon, and rises a lot over a large increase",
+            "observed": {
+              "gain": 0.925,
+              "reversals": [],
+              "sweep": [
+                [
+                  0.05,
+                  0.925
+                ],
+                [
+                  0.1,
+                  0.7333333333333333
+                ],
+                [
+                  0.2,
+                  0.21666666666666667
+                ],
+                [
+                  0.4,
+                  0.0
+                ],
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            },
+            "detail": "A bigger ball contains every point the smaller ball contained, so success cannot fall. If it barely rises, the search is not finding what the ball holds."
+          }
+        ],
+        "fired": [],
+        "fired_count": 0,
+        "verdict": "accept"
+      }
+    },
+    "adv-trained": {
+      "stochastic": false,
+      "clean": 0.9666666666666667,
+      "fgsm": 0.5666666666666667,
+      "pgd": 0.4583333333333333,
+      "random": 0.7333333333333333,
+      "transfer": 0.6166666666666667,
+      "sweep": [
+        [
+          0.05,
+          0.8916666666666667
+        ],
+        [
+          0.1,
+          0.75
+        ],
+        [
+          0.2,
+          0.4583333333333333
+        ],
+        [
+          0.4,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      "unbounded": 0.0,
+      "diagnostics": {
+        "signs": [
+          {
+            "sign": "one-step attacks beat iterative attacks",
+            "fired": false,
+            "expectation": "robust accuracy under FGSM >= robust accuracy under PGD",
+            "observed": {
+              "fgsm": 0.5666666666666667,
+              "pgd": 0.4583333333333333
+            },
+            "detail": "PGD searches the same ball FGSM samples once, so PGD cannot be weaker unless its optimisation is stuck."
+          },
+          {
+            "sign": "black-box transfer beats white-box attacks",
+            "fired": false,
+            "expectation": "robust accuracy under transfer >= robust accuracy under the best white-box attack",
+            "observed": {
+              "transfer": 0.6166666666666667,
+              "best_white_box": 0.4583333333333333
+            },
+            "detail": "The black-box threat model is a strict subset of the white-box one, so a black-box attack winning means the white-box attack is not using the gradient it was given."
+          },
+          {
+            "sign": "an unbounded attack does not reach full success",
+            "fired": false,
+            "expectation": "attack success = 100% when the perturbation budget covers the whole input range",
+            "observed": {
+              "success": 1.0,
+              "robust_accuracy": 0.0
+            },
+            "detail": "With an unlimited budget the attacker can hand the model any input at all, so every point that survives is a failure of the attack, not of the attacker."
+          },
+          {
+            "sign": "random search beats gradient descent",
+            "fired": false,
+            "expectation": "robust accuracy under random sampling >= robust accuracy under gradient attacks",
+            "observed": {
+              "random": 0.7333333333333333,
+              "best_gradient": 0.4583333333333333
+            },
+            "detail": "Sampling the ball uniformly is the weakest attack available. Beating gradient descent means the gradient is pointing somewhere useless."
+          },
+          {
+            "sign": "a larger budget does not buy a stronger attack",
+            "fired": false,
+            "expectation": "attack success rises monotonically with epsilon, and rises a lot over a large increase",
+            "observed": {
+              "gain": 0.8916666666666667,
+              "reversals": [],
+              "sweep": [
+                [
+                  0.05,
+                  0.8916666666666667
+                ],
+                [
+                  0.1,
+                  0.75
+                ],
+                [
+                  0.2,
+                  0.4583333333333333
+                ],
+                [
+                  0.4,
+                  0.0
+                ],
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            },
+            "detail": "A bigger ball contains every point the smaller ball contained, so success cannot fall. If it barely rises, the search is not finding what the ball holds."
+          }
+        ],
+        "fired": [],
+        "fired_count": 0,
+        "verdict": "accept"
+      }
+    }
+  },
+  "capacity": [
+    {
+      "stochastic": false,
+      "clean": 0.2833333333333333,
+      "fgsm": 0.2916666666666667,
+      "pgd": 0.2916666666666667,
+      "random": 0.2833333333333333,
+      "transfer": 0.2916666666666667,
+      "sweep": [
+        [
+          0.05,
+          0.2916666666666667
+        ],
+        [
+          0.1,
+          0.2916666666666667
+        ],
+        [
+          0.2,
+          0.2916666666666667
+        ],
+        [
+          0.4,
+          0.2916666666666667
+        ],
+        [
+          1.0,
+          0.2916666666666667
+        ]
+      ],
+      "unbounded": 0.2916666666666667,
+      "diagnostics": {
+        "signs": [
+          {
+            "sign": "one-step attacks beat iterative attacks",
+            "fired": false,
+            "expectation": "robust accuracy under FGSM >= robust accuracy under PGD",
+            "observed": {
+              "fgsm": 0.2916666666666667,
+              "pgd": 0.2916666666666667
+            },
+            "detail": "PGD searches the same ball FGSM samples once, so PGD cannot be weaker unless its optimisation is stuck."
+          },
+          {
+            "sign": "black-box transfer beats white-box attacks",
+            "fired": false,
+            "expectation": "robust accuracy under transfer >= robust accuracy under the best white-box attack",
+            "observed": {
+              "transfer": 0.2916666666666667,
+              "best_white_box": 0.2916666666666667
+            },
+            "detail": "The black-box threat model is a strict subset of the white-box one, so a black-box attack winning means the white-box attack is not using the gradient it was given."
+          },
+          {
+            "sign": "an unbounded attack does not reach full success",
+            "fired": true,
+            "expectation": "attack success = 100% when the perturbation budget covers the whole input range",
+            "observed": {
+              "success": 0.7083333333333333,
+              "robust_accuracy": 0.2916666666666667
+            },
+            "detail": "With an unlimited budget the attacker can hand the model any input at all, so every point that survives is a failure of the attack, not of the attacker."
+          },
+          {
+            "sign": "random search beats gradient descent",
+            "fired": false,
+            "expectation": "robust accuracy under random sampling >= robust accuracy under gradient attacks",
+            "observed": {
+              "random": 0.2833333333333333,
+              "best_gradient": 0.2916666666666667
+            },
+            "detail": "Sampling the ball uniformly is the weakest attack available. Beating gradient descent means the gradient is pointing somewhere useless."
+          },
+          {
+            "sign": "a larger budget does not buy a stronger attack",
+            "fired": true,
+            "expectation": "attack success rises monotonically with epsilon, and rises a lot over a large increase",
+            "observed": {
+              "gain": 0.0,
+              "reversals": [],
+              "sweep": [
+                [
+                  0.05,
+                  0.2916666666666667
+                ],
+                [
+                  0.1,
+                  0.2916666666666667
+                ],
+                [
+                  0.2,
+                  0.2916666666666667
+                ],
+                [
+                  0.4,
+                  0.2916666666666667
+                ],
+                [
+                  1.0,
+                  0.2916666666666667
+                ]
+              ]
+            },
+            "detail": "A bigger ball contains every point the smaller ball contained, so success cannot fall. If it barely rises, the search is not finding what the ball holds."
+          }
+        ],
+        "fired": [
+          "an unbounded attack does not reach full success",
+          "a larger budget does not buy a stronger attack"
+        ],
+        "fired_count": 2,
+        "verdict": "reject"
+      },
+      "hidden": 12,
+      "chance": 0.25
+    },
+    {
+      "stochastic": false,
+      "clean": 0.35,
+      "fgsm": 0.26666666666666666,
+      "pgd": 0.26666666666666666,
+      "random": 0.11666666666666667,
+      "transfer": 0.25,
+      "sweep": [
+        [
+          0.05,
+          0.275
+        ],
+        [
+          0.1,
+          0.25833333333333336
+        ],
+        [
+          0.2,
+          0.25
+        ],
+        [
+          0.4,
+          0.25
+        ],
+        [
+          1.0,
+          0.125
+        ]
+      ],
+      "unbounded": 0.125,
+      "diagnostics": {
+        "signs": [
+          {
+            "sign": "one-step attacks beat iterative attacks",
+            "fired": false,
+            "expectation": "robust accuracy under FGSM >= robust accuracy under PGD",
+            "observed": {
+              "fgsm": 0.26666666666666666,
+              "pgd": 0.26666666666666666
+            },
+            "detail": "PGD searches the same ball FGSM samples once, so PGD cannot be weaker unless its optimisation is stuck."
+          },
+          {
+            "sign": "black-box transfer beats white-box attacks",
+            "fired": false,
+            "expectation": "robust accuracy under transfer >= robust accuracy under the best white-box attack",
+            "observed": {
+              "transfer": 0.25,
+              "best_white_box": 0.26666666666666666
+            },
+            "detail": "The black-box threat model is a strict subset of the white-box one, so a black-box attack winning means the white-box attack is not using the gradient it was given."
+          },
+          {
+            "sign": "an unbounded attack does not reach full success",
+            "fired": true,
+            "expectation": "attack success = 100% when the perturbation budget covers the whole input range",
+            "observed": {
+              "success": 0.875,
+              "robust_accuracy": 0.125
+            },
+            "detail": "With an unlimited budget the attacker can hand the model any input at all, so every point that survives is a failure of the attack, not of the attacker."
+          },
+          {
+            "sign": "random search beats gradient descent",
+            "fired": true,
+            "expectation": "robust accuracy under random sampling >= robust accuracy under gradient attacks",
+            "observed": {
+              "random": 0.11666666666666667,
+              "best_gradient": 0.26666666666666666
+            },
+            "detail": "Sampling the ball uniformly is the weakest attack available. Beating gradient descent means the gradient is pointing somewhere useless."
+          },
+          {
+            "sign": "a larger budget does not buy a stronger attack",
+            "fired": true,
+            "expectation": "attack success rises monotonically with epsilon, and rises a lot over a large increase",
+            "observed": {
+              "gain": 0.15000000000000002,
+              "reversals": [],
+              "sweep": [
+                [
+                  0.05,
+                  0.275
+                ],
+                [
+                  0.1,
+                  0.25833333333333336
+                ],
+                [
+                  0.2,
+                  0.25
+                ],
+                [
+                  0.4,
+                  0.25
+                ],
+                [
+                  1.0,
+                  0.125
+                ]
+              ]
+            },
+            "detail": "A bigger ball contains every point the smaller ball contained, so success cannot fall. If it barely rises, the search is not finding what the ball holds."
+          }
+        ],
+        "fired": [
+          "an unbounded attack does not reach full success",
+          "random search beats gradient descent",
+          "a larger budget does not buy a stronger attack"
+        ],
+        "fired_count": 3,
+        "verdict": "reject"
+      },
+      "hidden": 20,
+      "chance": 0.25
+    },
+    {
+      "stochastic": false,
+      "clean": 0.95,
+      "fgsm": 0.5166666666666667,
+      "pgd": 0.44166666666666665,
+      "random": 0.725,
+      "transfer": 0.5916666666666667,
+      "sweep": [
+        [
+          0.05,
+          0.8666666666666667
+        ],
+        [
+          0.1,
+          0.75
+        ],
+        [
+          0.2,
+          0.44166666666666665
+        ],
+        [
+          0.4,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      "unbounded": 0.0,
+      "diagnostics": {
+        "signs": [
+          {
+            "sign": "one-step attacks beat iterative attacks",
+            "fired": false,
+            "expectation": "robust accuracy under FGSM >= robust accuracy under PGD",
+            "observed": {
+              "fgsm": 0.5166666666666667,
+              "pgd": 0.44166666666666665
+            },
+            "detail": "PGD searches the same ball FGSM samples once, so PGD cannot be weaker unless its optimisation is stuck."
+          },
+          {
+            "sign": "black-box transfer beats white-box attacks",
+            "fired": false,
+            "expectation": "robust accuracy under transfer >= robust accuracy under the best white-box attack",
+            "observed": {
+              "transfer": 0.5916666666666667,
+              "best_white_box": 0.44166666666666665
+            },
+            "detail": "The black-box threat model is a strict subset of the white-box one, so a black-box attack winning means the white-box attack is not using the gradient it was given."
+          },
+          {
+            "sign": "an unbounded attack does not reach full success",
+            "fired": false,
+            "expectation": "attack success = 100% when the perturbation budget covers the whole input range",
+            "observed": {
+              "success": 1.0,
+              "robust_accuracy": 0.0
+            },
+            "detail": "With an unlimited budget the attacker can hand the model any input at all, so every point that survives is a failure of the attack, not of the attacker."
+          },
+          {
+            "sign": "random search beats gradient descent",
+            "fired": false,
+            "expectation": "robust accuracy under random sampling >= robust accuracy under gradient attacks",
+            "observed": {
+              "random": 0.725,
+              "best_gradient": 0.44166666666666665
+            },
+            "detail": "Sampling the ball uniformly is the weakest attack available. Beating gradient descent means the gradient is pointing somewhere useless."
+          },
+          {
+            "sign": "a larger budget does not buy a stronger attack",
+            "fired": false,
+            "expectation": "attack success rises monotonically with epsilon, and rises a lot over a large increase",
+            "observed": {
+              "gain": 0.8666666666666667,
+              "reversals": [],
+              "sweep": [
+                [
+                  0.05,
+                  0.8666666666666667
+                ],
+                [
+                  0.1,
+                  0.75
+                ],
+                [
+                  0.2,
+                  0.44166666666666665
+                ],
+                [
+                  0.4,
+                  0.0
+                ],
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            },
+            "detail": "A bigger ball contains every point the smaller ball contained, so success cannot fall. If it barely rises, the search is not finding what the ball holds."
+          }
+        ],
+        "fired": [],
+        "fired_count": 0,
+        "verdict": "accept"
+      },
+      "hidden": 48,
+      "chance": 0.25
+    }
+  ]
+}
